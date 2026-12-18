@@ -1,0 +1,15 @@
+# Explicit public tree. Add new paths only after review.
+*
+!/.gitignore
+!/LICENSE
+!/README.md
+!/README.zh-CN.md
+!/GOVERNANCE.md
+!/ARCHITECTURE.md
+!/tasks.json
+!/studio.py
+!/catalog.py
+!/test_studio.py
+!/example.json
+!/index.html
+!/.gitattributes

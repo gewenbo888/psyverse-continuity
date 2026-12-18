@@ -1,0 +1,355 @@
+[
+  {
+    "id": "01",
+    "zh": "可交付的人工智能案例",
+    "en": "Applied AI case study",
+    "goal_zh": "针对一个重复性工作，用虚构输入在本地写一份案例草案，列出原流程、辅助步骤、人工复核点与成本假设。",
+    "goal_en": "Draft a local case study for a repetitive task using fictional inputs. Describe the original workflow, assisted steps, human review and cost assumptions.",
+    "check_zh": "列出三组输入、预期和实测结果，其中至少一组必须转交人工。将预测节省与实测耗时分列。",
+    "check_en": "Show expected and observed results for three inputs, including a handoff to a person. Separate projected savings from measured time.",
+    "inputs": [],
+    "cron": "0 13 * * *"
+  },
+  {
+    "id": "02",
+    "zh": "研究简报",
+    "en": "Research brief",
+    "goal_zh": "从本地可用的资料中选择一个问题，写一页简报草案，概括证据、争议和有待验证的结论。",
+    "goal_en": "Use available local references to draft a one-page brief on one question. Cover the evidence, disagreement and open questions.",
+    "check_zh": "每项事实附可定位的资料名和日期。至少列出一项证据局限。缺少来源时仅给出待查问题。",
+    "check_en": "Give a traceable source and date for each factual claim. Identify at least one limitation. If no sources exist, list research questions only.",
+    "inputs": [],
+    "cron": "0 8 * * *"
+  },
+  {
+    "id": "03",
+    "zh": "微型产品实验",
+    "en": "Microproduct experiment",
+    "goal_zh": "选择一项可重复的需求，制作一个离线小工具原型，并写明使用对象、操作步骤和失败时的处理办法。",
+    "goal_en": "Build an offline prototype for one repeatable need. Draft instructions covering the intended user, steps and recovery from errors.",
+    "check_zh": "用正常、边界和无效输入各测一次，保存预期与实际差异。不得用合成测试推断销量。",
+    "check_en": "Test a normal input, a boundary and an invalid input. Record any differences from expected behavior. Do not infer sales from synthetic tests.",
+    "inputs": [
+      "01"
+    ],
+    "cron": "*/30 * * * *"
+  },
+  {
+    "id": "04",
+    "zh": "私有媒体隔离演练",
+    "en": "Private media isolation drill",
+    "goal_zh": "只在本地临时目录构造合成媒体占位文件，编写隔离与查重演练记录。禁止访问真实媒体目录。",
+    "goal_en": "Create synthetic media placeholders in a local temporary directory only. Draft an isolation and duplicate detection report. Never access real media folders.",
+    "check_zh": "验证改名副本被识别、不同内容被区分、越界路径在读取前被拒绝。输出中不含媒体内容。",
+    "check_en": "Detect a renamed copy, distinguish different contents and reject an out-of-scope path before reading it. Exclude media contents from the report.",
+    "inputs": [],
+    "cron": "0 20 * * *"
+  },
+  {
+    "id": "05",
+    "zh": "短剧分镜",
+    "en": "Short drama storyboard",
+    "goal_zh": "围绕一个原创冲突，在本地起草一集短剧分镜，写清人物动机、镜头起止、动作、对白和收尾悬念。",
+    "goal_en": "Draft a local storyboard around an original conflict. Specify motives, shot times, actions, dialogue and an unresolved ending.",
+    "check_zh": "至少五个镜头，从零开始连续计时，总时长等于各镜时长之和。每句对白都有发言人。",
+    "check_en": "Use at least five consecutive shots starting at zero. Match their duration sum to the runtime and identify every speaker.",
+    "inputs": [],
+    "cron": "0 11 * * *"
+  },
+  {
+    "id": "06",
+    "zh": "科普短片",
+    "en": "Explainer short",
+    "goal_zh": "从一份本地研究简报提炼一个可演示的原理，写出竖屏短片脚本草案、画面说明和定时字幕。",
+    "goal_en": "Use a local brief to explain one demonstrable principle. Draft a vertical video script, visuals and timed captions.",
+    "check_zh": "字幕按时间递增且不越过片尾，结论可由示例复算。对示例数据做明确标记。",
+    "check_en": "Keep captions in chronological order and within runtime. Label example data and reproduce the conclusion from the example.",
+    "inputs": [
+      "02"
+    ],
+    "cron": "0 18 * * *"
+  },
+  {
+    "id": "07",
+    "zh": "数字素材包",
+    "en": "Digital asset collection",
+    "goal_zh": "将可复用的原创素材在本地整理为样包，附文件清单、用途、来源和授权待核项。权利不明的素材只登记缺口。",
+    "goal_en": "Organize reusable original assets into a local sample package. Draft an inventory with intended uses, sources and rights questions. Log uncertain rights without bundling those assets.",
+    "check_zh": "在空目录解包后逐件核对清单和文件摘要。没有合规素材时仅交付空清单和缺口说明。",
+    "check_en": "Extract into an empty directory and verify every file against its manifest and digest. If no assets qualify, deliver an empty inventory and a gap report.",
+    "inputs": [],
+    "cron": "0 22 * * *"
+  },
+  {
+    "id": "08",
+    "zh": "轻量互动工具",
+    "en": "Compact interactive tool",
+    "goal_zh": "围绕一个常用计算任务，在本地制作单文件交互页面原型，提供输入提示、即时结果和清空操作。",
+    "goal_en": "Prototype a single local page for a common calculation. Provide input guidance, immediate results and a reset control.",
+    "check_zh": "测试正常值、空值、极值和重置。核对页面在窄屏上没有横向滚动，全程不请求外部资源。",
+    "check_en": "Test normal, empty and extreme values plus reset. Check for horizontal overflow on a narrow screen and verify no external requests occur.",
+    "inputs": [],
+    "cron": "0 10 * * *"
+  },
+  {
+    "id": "09",
+    "zh": "原创连载",
+    "en": "Original serial fiction",
+    "goal_zh": "基于本地原创故事大纲起草一段续篇，附人物状态变化和未解线索。没有大纲时先写独立开篇。",
+    "goal_en": "Draft a continuation from a local original outline and record character changes and unresolved clues. Start a standalone opening if no outline is available.",
+    "check_zh": "核对人物称呼、时间顺序及前文约束，列出至少一处新情节。明确说明可供比对的文本范围。",
+    "check_en": "Check names, chronology and prior constraints. Identify at least one new development and state which texts were available for comparison.",
+    "inputs": [],
+    "cron": "0 14 * * *"
+  },
+  {
+    "id": "10",
+    "zh": "互动读本",
+    "en": "Interactive handbook",
+    "goal_zh": "从本地案例或简报中选择一个可学习的技能，写一节样章，包含目标、演示、练习和答案。",
+    "goal_en": "Select a skill from a local case or brief. Draft a sample chapter with a learning objective, demonstration, exercise and answer key.",
+    "check_zh": "学习者只凭章节提供的资料即可完成练习。独立复算答案并列出至少一种常见错误。",
+    "check_en": "Ensure the chapter supplies every input needed for the exercise. Recompute the answer and identify at least one common error.",
+    "inputs": [
+      "01",
+      "02"
+    ],
+    "cron": "0 17 * * *"
+  },
+  {
+    "id": "11",
+    "zh": "代码仓库巡检",
+    "en": "Repository health check",
+    "goal_zh": "只读核对获准的本地代码仓库快照，起草最近提交、工作区状态和恢复资料的检查表。",
+    "goal_en": "Inspect approved local repository snapshots in read-only mode. Draft a checklist covering recent revisions, working state and recovery materials.",
+    "check_zh": "逐个标记可读、缺失或状态未知。记录可复核的版本和证据，不访问远端、不获取凭据、不改工作区。",
+    "check_en": "Mark each entry as readable, missing or unknown. Include verifiable revisions and evidence. Do not access remotes, collect credentials or modify worktrees.",
+    "inputs": [],
+    "cron": "0 16 * * *"
+  },
+  {
+    "id": "12",
+    "zh": "小游戏原型",
+    "en": "Small game prototype",
+    "goal_zh": "用原创图形制作一个本地可玩的单关小游戏，写清目标、控制方式、胜负条件和重开方法。",
+    "goal_en": "Create a playable, single-level offline prototype with original graphics. Document the objective, controls, win and loss conditions, and restart action.",
+    "check_zh": "分别测试胜利、失败和重开。确保重开后分数、位置和计时恢复初始值。",
+    "check_en": "Test winning, losing and restarting. Confirm that score, position and time return to their starting values after a restart.",
+    "inputs": [],
+    "cron": "0 15 * * *"
+  },
+  {
+    "id": "13",
+    "zh": "开放协议研究",
+    "en": "Open protocol research",
+    "goal_zh": "只读参考本地公开资料，起草一份开放协议的使用场景、互操作性、采用障碍与待验证假设备忘录。",
+    "goal_en": "Use local copies of public material in read-only mode to draft a memo on use cases, interoperability, adoption barriers and hypotheses about an open protocol.",
+    "check_zh": "事实有来源及时间范围。至少列出一个反例或数据缺口，并说明如何检验一条假设。",
+    "check_en": "Provide sources and time ranges for factual statements. Identify a counterexample or evidence gap and explain how to test one hypothesis.",
+    "inputs": [],
+    "cron": "0 23 * * *"
+  },
+  {
+    "id": "14",
+    "zh": "模拟台账去重",
+    "en": "Synthetic ledger deduplication",
+    "goal_zh": "只在本地生成虚构台账，起草基于记录标识、版本和冲突状态的去重规则。禁止接入真实台账。",
+    "goal_en": "Generate a fictional ledger locally and draft deduplication rules based on record identifiers, versions and conflict states. Do not access a real ledger.",
+    "check_zh": "同标识同内容仅计一次。同标识不同内容转人工。不同标识同数值保留两条。重复运行后汇总不变。",
+    "check_en": "Count identical copies once. Flag conflicting versions for review. Keep distinct records with equal values. Verify that a second pass preserves the totals.",
+    "inputs": [],
+    "cron": "0 21 * * *"
+  },
+  {
+    "id": "15",
+    "zh": "站点入口巡检",
+    "en": "Site navigation audit",
+    "goal_zh": "从本地静态站点导出物构建入口、内部链接与页面锚点的检查清单，生成待修复报告。",
+    "goal_en": "Use local static site exports to draft a report of entry points, internal links, page anchors and repairs.",
+    "check_zh": "分别统计通过、缺失和无法验证项。列出每个断链的来源页面及目标。外部链接保留未核查状态。",
+    "check_en": "Count valid, missing and unverifiable items separately. Report the source page and target of every broken link. Leave external links unverified.",
+    "inputs": [],
+    "cron": "0 7 * * *"
+  },
+  {
+    "id": "16",
+    "zh": "原创配乐",
+    "en": "Original score",
+    "goal_zh": "在本地合成一段原创器乐试听，并起草曲目说明，注明节拍、情绪、结构和拟用场景。",
+    "goal_en": "Synthesize an original instrumental demo offline and draft notes on tempo, mood, structure and possible uses.",
+    "check_zh": "完整解码试听文件并记录格式、时长和峰值。标明是否经过人工审听，保留原始试听版本。",
+    "check_en": "Decode the entire demo and record its format, duration and peak level. State whether a person reviewed it and preserve the original demo.",
+    "inputs": [],
+    "cron": "0 12 * * *"
+  },
+  {
+    "id": "17",
+    "zh": "渠道目录维护",
+    "en": "Channel directory review",
+    "goal_zh": "基于本地公开目录快照整理渠道候选清单，按受众、语言、格式、费用与准入条件分类。",
+    "goal_en": "Use a local public directory snapshot to draft a channel shortlist classified by audience, language, format, costs and eligibility.",
+    "check_zh": "按规范化地址和别名查重，逐条标注证据日期与不确定条件。未核验的候选不计入可用数量。",
+    "check_en": "Check normalized addresses and aliases for duplicates. Record evidence dates and unknown conditions. Exclude unverified candidates from available counts.",
+    "inputs": [],
+    "cron": "*/30 * * * *"
+  },
+  {
+    "id": "18",
+    "zh": "播客与声音剧场",
+    "en": "Podcast and audio drama",
+    "goal_zh": "在本地起草一段原创双人声音剧，提供对白、音效、停顿和试录说明。若有离线语音资源，可制作内部试听。",
+    "goal_en": "Draft an original two-voice scene locally with dialogue, sound cues, pauses and recording notes. If offline voices are available, prepare an internal demo.",
+    "check_zh": "每句标注发言人和时间范围，核对结尾时间。没有试听则标记未录制，不能把脚本时长写成录音实测。",
+    "check_en": "Label the speaker and timing of every line and check the ending time. If no demo exists, mark it unrecorded and distinguish estimated runtime from measured audio.",
+    "inputs": [],
+    "cron": "0 9 * * *"
+  },
+  {
+    "id": "19",
+    "zh": "可复用工具",
+    "en": "Reusable utility",
+    "goal_zh": "选一个重复出现的文件处理需求，制作本地命令行工具原型，提供样例输入、输出和用法草稿。",
+    "goal_en": "Choose a recurring file-processing need and build a local command-line prototype with sample inputs, outputs and draft instructions.",
+    "check_zh": "覆盖正常、缺失及格式错误输入。错误时明确返回失败，测试前后原始样本内容保持一致。",
+    "check_en": "Test valid, missing and malformed inputs. Return a clear error for failures and confirm that the original samples remain unchanged.",
+    "inputs": [],
+    "cron": "0 19 * * *"
+  },
+  {
+    "id": "20",
+    "zh": "商业信号观察",
+    "en": "Commercial signal review",
+    "goal_zh": "从本地留存的公开资料提取一个商业信号，在本地写出来源、时效、竞争解释和可复算的情景分析草案。",
+    "goal_en": "Extract one commercial signal from archived public sources. Draft its provenance, timeliness, alternative explanations and a reproducible scenario analysis locally.",
+    "check_zh": "每项假设与观察分列，模拟至少两种情景并核算差异。证据缺失时仅交付待验证问题。",
+    "check_en": "Separate assumptions from observations. Compare at least two simulated scenarios and check the difference. If evidence is absent, deliver open questions only.",
+    "inputs": [],
+    "cron": "30 8,20 * * *"
+  },
+  {
+    "id": "21",
+    "zh": "作品登记与发布查重",
+    "en": "Work inventory and release checks",
+    "goal_zh": "扫描获准的本地产物，生成含作品标识、版本、文件摘要、来源、父作品和审核状态的登记草案。区分主件、素材、报告与测试副本。",
+    "goal_en": "Inspect eligible local outputs. Draft a register with work IDs, versions, digests, sources, parent works and review states. Separate main works, assets, reports and test copies.",
+    "check_zh": "验证改名副本合并、剪辑版关联、缺失授权或回执转待审。已有同版同渠道回执时标记重复。仅输出报告，禁止发布。",
+    "check_en": "Verify renamed copies merge, edits link to their originals, and missing rights or receipts require review. Flag existing same-version channel receipts as duplicates. Report only, with no release.",
+    "inputs": [
+      "01",
+      "02",
+      "03",
+      "05",
+      "06",
+      "07",
+      "08",
+      "09",
+      "10",
+      "11",
+      "12",
+      "13",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20"
+    ],
+    "cron": "40 23 * * *"
+  },
+  {
+    "id": "22",
+    "zh": "需求与交付验证",
+    "en": "Demand and delivery validation",
+    "goal_zh": "从本地简报、案例和商业信号中选择一个需求，起草证据表与验收标准。使用独立合成输入评估已有原型，不联系外部人员。",
+    "goal_en": "Choose one need from local briefs, cases and signals. Draft an evidence table and acceptance criteria. Evaluate an existing prototype with independent synthetic inputs without contacting anyone.",
+    "check_zh": "分别报告独立证据数量、合成样本误报和漏报。没有真实试用或购买证据时，将采用率和付费意愿标为未知。",
+    "check_en": "Report independent evidence counts, false positives and false negatives separately. Mark adoption and willingness to pay as unknown without real trial or purchase evidence.",
+    "inputs": [
+      "01",
+      "02",
+      "03",
+      "20"
+    ],
+    "cron": "20 9 * * 2,5"
+  },
+  {
+    "id": "23",
+    "zh": "改编与连续性审校",
+    "en": "Adaptation and continuity review",
+    "goal_zh": "选择一个原创场景，在本地起草改编审校表，记录剧情先后、角色关系、分镜时间码、配乐切点与声音提示。",
+    "goal_en": "Select an original scene and draft a local adaptation review covering chronology, relationships, shot timing, music edits and audio cues.",
+    "check_zh": "逐镜检测空档、重叠与字幕越界，比较配乐和画面时长。授权、剧情或听感未确认的分列待审。",
+    "check_en": "Check shots for gaps, overlaps and captions outside their bounds. Compare music and picture durations. List unresolved rights, plot and listening checks separately.",
+    "inputs": [
+      "05",
+      "09",
+      "16",
+      "18"
+    ],
+    "cron": "30 14 * * 3"
+  },
+  {
+    "id": "24",
+    "zh": "渠道与多语言匹配",
+    "en": "Channel and language matching",
+    "goal_zh": "为一份已登记的样品，在本地拟定最多三个渠道、双语标题和一个对应教学页草案，记录格式、费用和语言限制。",
+    "goal_en": "Choose a registered sample and draft up to three channel options, bilingual titles and a matching tutorial page locally. Document format, cost and language constraints.",
+    "check_zh": "逐项核对格式和受众依据。未知准入条件显式标注。缺少目标页则使用未启用占位，不访问追踪链接，不投放。",
+    "check_en": "Document format and audience evidence for each candidate. Flag unknown eligibility. Use inactive placeholders for missing pages. Do not visit tracking links or distribute content.",
+    "inputs": [
+      "06",
+      "17",
+      "21"
+    ],
+    "cron": "30 10 * * 4"
+  },
+  {
+    "id": "25",
+    "zh": "作品效果复盘",
+    "en": "Work performance review",
+    "goal_zh": "依据本地登记、渠道方案和获准的汇总资料，起草上线一日与七日效果表。使用回执确认上线，按渠道、形式和统计口径分组。",
+    "goal_en": "Draft one-day and seven-day performance tables from local registers, channel plans and approved aggregates. Verify launches by receipt and group by channel, format and metric definition.",
+    "check_zh": "隔离测试流量，重复快照只计一次。未满观察期、缺回执和零分母一律标未知。用合成样例检验实测零值会保留。",
+    "check_en": "Exclude test traffic and count repeated snapshots once. Mark incomplete windows, missing receipts and zero denominators unknown. Use synthetic examples to verify observed zero values are preserved.",
+    "inputs": [
+      "21",
+      "24"
+    ],
+    "cron": "20 10 * * 1"
+  },
+  {
+    "id": "26",
+    "zh": "工作室周报",
+    "en": "Weekly studio review",
+    "goal_zh": "将获准的本地记录汇总成一页周报和逐任务表，分列试跑、实际触发、独立作品、下游复用和运营问题。",
+    "goal_en": "Compile approved local records into a one-page weekly draft and a task table. Separate trial runs, scheduled runs, distinct works, downstream reuse and operational issues.",
+    "check_zh": "列出观察窗口和依据，样本不完整时不外推。复用按来源和下游任务配对去重。证据不足时只列复核条件，不更改调度。",
+    "check_en": "Give the observation window and sources. Avoid extrapolating partial samples. Deduplicate reuse by source and downstream task. If evidence is thin, list review criteria only. Leave schedules unchanged.",
+    "inputs": [
+      "01",
+      "02",
+      "03",
+      "05",
+      "06",
+      "07",
+      "08",
+      "09",
+      "10",
+      "11",
+      "12",
+      "13",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "20",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25"
+    ],
+    "cron": "40 21 * * 0"
+  }
+]

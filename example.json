@@ -1,0 +1,15 @@
+{
+  "synthetic": true,
+  "artifacts": [
+    {"name": "Rain garden", "body": "A seed waits for the last tram."},
+    {"name": "Renamed copy", "body": "A seed waits for the last tram."},
+    {"name": "Revised ending", "body": "A seed waits for the first tram."}
+  ],
+  "observations": [
+    {"name": "missing receipt", "receipt": null, "hours": 170, "actions": 4, "views": 40},
+    {"name": "early sample", "receipt": "example-A", "hours": 23, "actions": 2, "views": 20},
+    {"name": "observed zero", "receipt": "example-B", "hours": 24, "actions": 0, "views": 20},
+    {"name": "empty denominator", "receipt": "example-C", "hours": 168, "actions": 0, "views": 0},
+    {"name": "full week", "receipt": "example-D", "hours": 168, "actions": 3, "views": 12}
+  ]
+}
