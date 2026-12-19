@@ -10,8 +10,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 TEXT = ("zh", "en", "goal_zh", "goal_en", "check_zh", "check_en")
-SCHEMA = "psyverse-continuity/1"
+SCHEMA = "psyverse-continuity/2"
 ISOLATED = {"04", "14"}
+LEGACY_MANIFEST_SHA256 = "0d0e11e7643eee418af8225b636f1e71a9e946540806f012fc1cfec5d2636f28"
 
 
 def read_json(name):
@@ -20,6 +21,10 @@ def read_json(name):
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def single_line(value):
+    return isinstance(value, str) and bool(value.strip()) and value.splitlines() == [value]
 
 
 def field(spec, upper):
@@ -35,6 +40,8 @@ def field(spec, upper):
 
 def schedule(spec):
     # Supported subset only. These strings are never handed to a shell.
+    if not single_line(spec):
+        raise ValueError("Expected a single-line schedule")
     minute, hour, day, month, weekday = spec.split()
     if (day, month) != ("*", "*"):
         raise ValueError("Only daily and weekly examples are supported")
@@ -43,25 +50,33 @@ def schedule(spec):
 
 
 def validate(rows):
-    if not isinstance(rows, list) or len(rows) != 26:
-        raise ValueError("Expected 26 templates")
+    if not isinstance(rows, list) or len(rows) != 30:
+        raise ValueError("Expected 30 templates")
     seen = set()
     for pos, row in enumerate(rows, 1):
         key = f"{pos:02d}"
-        if (set(row) != set(TEXT) | {"id", "inputs", "cron"}
-                or row["id"] != key or not isinstance(row["cron"], str)
-                or any(not isinstance(row[k], str) or not row[k].strip() for k in TEXT)):
+        if (not isinstance(row, dict) or set(row) != set(TEXT) | {"id", "inputs", "cron"}
+                or row["id"] != key
+                or any(not single_line(row[k]) for k in TEXT)):
             raise ValueError(f"Invalid fields for {key}")
         refs = row["inputs"]
-        if (not isinstance(refs, list) or len(set(refs)) != len(refs)
+        if (not isinstance(refs, list) or not all(isinstance(ref, str) for ref in refs)
+                or len(set(refs)) != len(refs)
                 or not set(refs) <= seen - ISOLATED or (key in ISOLATED and refs)):
             raise ValueError(f"Invalid reference or isolation violation for {key}")
-        schedule(row["cron"])
+        if pos <= 26:
+            if not isinstance(row["cron"], str):
+                raise ValueError(f"Missing example schedule for {key}")
+            schedule(row["cron"])
+        elif row["cron"] is not None:
+            raise ValueError(f"Manual only: {key}")
         seen.add(key)
     return rows
 
 
 def due(row, local):
+    if row["cron"] is None:
+        return False
     minutes, hours, weekdays = schedule(row["cron"])
     return (local.minute in minutes and local.hour in hours
             and local.isoweekday() % 7 in weekdays)
@@ -69,7 +84,7 @@ def due(row, local):
 
 def card(row):
     refs = ", ".join(row["inputs"]) or "—"
-    rule = row["cron"]
+    rule = row["cron"] or "Manual only / 仅人工"
     return f"""# {row['id']} · {row['en']} / {row['zh']}
 
 PAUSED · UTC+08:00 · `{rule}` · Inputs / 参考任务 {refs}
@@ -106,8 +121,11 @@ def demo(sample):
         groups.setdefault(digest(asset["body"].encode()), []).append(asset["name"])
     observations = []
     for item in sample["observations"]:
-        hours, actions, views = (item[k] for k in ("hours", "actions", "views"))
-        measurable = (item["receipt"] and hours in (24, 168)
+        receipt = item.get("receipt")
+        hours, actions, views = (item.get(k) for k in ("hours", "actions", "views"))
+        # JSON booleans are not counts, even though bool subclasses int.
+        measurable = (single_line(receipt) and type(hours) is int and hours in (24, 168)
+                      and type(actions) is int and type(views) is int
                       and 0 <= actions <= views and views > 0)
         observations.append({"case": item["name"], "hours": hours,
                              "rate": actions / views if measurable else None})
@@ -132,13 +150,45 @@ def materials(rows):
     return files
 
 
+def file_digest(path):
+    h = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def verify(folder, expected):
+    verify_hashes(folder, {name: digest(body) for name, body in expected.items()})
+
+
+def legacy_hashes():
+    # Trusted v0.1.0 reference shipped with the source, never taken from a kit.
+    raw = (ROOT / "legacy-26.json").read_bytes()
+    if digest(raw) != LEGACY_MANIFEST_SHA256:
+        raise ValueError("Unexpected v0.1.0 reference manifest")
+    hashes = json.loads(raw)
+    names = {f"{i:02d}.md" for i in range(1, 27)}
+    if set(hashes) != names | {"LICENSE", "plan.json", "index.html", "demo.json"}:
+        raise ValueError("Invalid legacy inventory")
+    return {**hashes, "manifest.json": LEGACY_MANIFEST_SHA256}
+
+
+def verify_kit(folder, files):
+    legacy = legacy_hashes()
+    if not folder.is_symlink() and {p.name for p in folder.iterdir()} == set(legacy):
+        verify_hashes(folder, legacy)
+        return 26
+    verify(folder, files)
+    return 30
+
+
+def verify_hashes(folder, expected):
     if folder.is_symlink() or set(f.name for f in folder.iterdir()) != set(expected):
         raise ValueError("Unexpected directory, missing or extra file")
-    for name, body in expected.items():
+    for name, checksum in expected.items():
         path = folder / name
-        if (path.is_symlink() or not path.is_file() or path.stat().st_size != len(body)
-                or digest(path.read_bytes()) != digest(body)):
+        if (path.is_symlink() or not path.is_file() or file_digest(path) != checksum):
             raise ValueError(f"Content mismatch for {name}")
 
 
@@ -164,22 +214,30 @@ def main():
     if args.action == "check":
         if (ROOT / "index.html").read_bytes() != materials(rows)["index.html"]:
             raise ValueError("Refresh index.html from the catalog renderer")
-        print("OK | 26 bilingual tasks | offline | paused | no publishing")
+        legacy = legacy_hashes()
+        for row in rows[:26]:
+            if digest(card(row).encode()) != legacy[row["id"] + ".md"]:
+                raise ValueError("Original card changed: " + row["id"])
+        print("OK | 30 bilingual tasks | offline | paused | no publishing")
     elif args.action == "demo":
         print(encoded(demo(read_json("example.json"))).decode(), end="")
     elif args.action == "card":
         by_id = {row["id"]: row for row in rows}
         if args.id not in by_id:
-            parser.error("Choose an ID from 01 to 26")
+            parser.error("Choose an ID from 01 to 30")
         print(card(by_id[args.id]))
     elif args.action == "due":
         local = datetime.strptime(args.minute, "%Y-%m-%dT%H:%M")
         print(json.dumps({"preview_only": True, "zone": "UTC+08:00",
                           "matching_ids": [r["id"] for r in rows if due(r, local)]}))
     else:
-        operation = export if args.action == "export" else verify
-        operation(args.directory, materials(rows))
-        print(f"OK | {args.action} | 26 paused cards and supporting files")
+        files = materials(rows)
+        if args.action == "export":
+            export(args.directory, files)
+            count = len(rows)
+        else:
+            count = verify_kit(args.directory, files)
+        print(f"OK | {args.action} | {count} paused cards and supporting files")
 
 
 if __name__ == "__main__":

@@ -351,5 +351,60 @@
       "25"
     ],
     "cron": "40 21 * * 0"
+  },
+  {
+    "zh": "系统审计",
+    "en": "System audit",
+    "goal_zh": "核对模拟交接包的目录、权限和版本。示例中清单列出甲、乙两份草稿，副本只有甲。",
+    "goal_en": "Compare inventory, permissions and versions in a mock handoff. The list names drafts A and B, but the copy contains only A.",
+    "check_zh": "把乙标为缺失，未核实的权限标为未知。列出阻断项、复核角色和复查方法，不修改文件。",
+    "check_en": "Flag B as missing and unverified permissions as unknown. Record blockers, reviewer role and retest steps without changing files.",
+    "inputs": [
+      "21",
+      "26"
+    ],
+    "id": "27",
+    "cron": null
+  },
+  {
+    "zh": "授权反馈",
+    "en": "Authorized feedback",
+    "goal_zh": "模拟三条反馈，分别仅允许内部归纳、已撤回和授权不明。只为第一条写匿名主题摘要。",
+    "goal_en": "Model three notes with internal summary permission, withdrawn permission and unclear permission respectively. Summarize only the first as an anonymous theme.",
+    "check_zh": "记录用途、授权状态和排除理由。应纳入一条、排除两条。不保留原话或身份线索，不推定可公开引用。",
+    "check_en": "Record purpose, consent status and exclusion reasons. Include one and exclude two. Retain no quotes or identifiers and assume no permission to publish.",
+    "inputs": [
+      "22"
+    ],
+    "id": "28",
+    "cron": null
+  },
+  {
+    "zh": "恢复演练",
+    "en": "Recovery drill",
+    "goal_zh": "模拟更换设备、账号或模型。用可信工具离线核验完整包及缺少一张卡的测试副本，再从合格包选一张卡交接。",
+    "goal_en": "Simulate a device, account or model change. Verify an intact kit and a disposable copy missing one card offline with trusted tools. Hand off one card from the passing kit.",
+    "check_zh": "记录版本、预期和实测。完整包应通过，缺卡包应被拒绝。接手人须复述输入、验收条件与下一步，失败时停止交接。",
+    "check_en": "Log version, expected and observed outcomes. Expect the intact kit to pass and the incomplete one to fail. Have the recipient restate inputs, acceptance checks and next step. Stop on failure.",
+    "inputs": [
+      "27"
+    ],
+    "id": "29",
+    "cron": null
+  },
+  {
+    "zh": "获客评审",
+    "en": "Customer acquisition review",
+    "goal_zh": "用虚构漏斗评审一次渠道实验。甲有 40 次访问和 2 次有效咨询，乙没有访问记录。只提出本地验证假设。",
+    "goal_en": "Review a fictional channel experiment. A has 40 visits and two qualified inquiries. B has no traffic data. Propose a local test hypothesis only.",
+    "check_zh": "甲的咨询率为 5%，乙为未知。说明分母和样本限制，不将咨询计作成交，不联系潜在客户或投放广告。",
+    "check_en": "Report a 5% inquiry rate for A and unknown for B. Explain the denominator and sample limits. Do not count inquiries as sales, contact prospects or run ads.",
+    "inputs": [
+      "24",
+      "25",
+      "28"
+    ],
+    "id": "30",
+    "cron": null
   }
 ]

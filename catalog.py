@@ -43,7 +43,7 @@ code{font-size:.89rem;white-space:pre-wrap}.end button{background:var(--pine);co
 """
 
 _BODY = """
-<main><header><div class="brand">PSYVERSE CONTINUITY　/　01–26</div><button id="lang" type="button" lang="en">English</button></header>
+<main><header><div class="brand">PSYVERSE CONTINUITY　/　01–30</div><button id="lang" type="button" lang="en">English</button></header>
 <h1 id="heading">离线任务目录</h1><p id="status">仅供参考 · 未启用</p><p id="guide"></p>
 <div class="filters" role="search">
 <div class="search"><label id="qlabel" for="q"></label><input type="search" id="q" autocomplete="off" spellcheck="false"></div>
@@ -62,7 +62,8 @@ const groups = [
  ['产品与工具','Products and tools','01 03 07 08 19'],
  ['研究与验证','Research and validation','02 10 13 20 22'],
  ['站点与渠道','Sites and channels','11 15 17 24'],
- ['审查与运营','Review and operations','04 14 21 25 26']
+ ['审查与运营','Review and operations','04 14 21 25 26'],
+ ['审计与交接','Audit and handoff','27 28 29 30']
 ];
 const $=id=>document.getElementById(id), group=t=>groups.findIndex(g=>g[2].split(' ').includes(t.id));
 let en=false, timer;
@@ -73,9 +74,10 @@ const rules=()=>tr('仅生成本地草稿。禁止外联、发送、上传、部
 const refs=t=>t.inputs.map(id=>{const r=tasks.find(x=>x.id===id);return r?id+' '+title(r):id}).join(' · ')||tr('无','None');
 const fields=t=>[[tr('任务目标','Goal'),t['goal_'+lang()]],[tr('验收条件','Acceptance checks'),t['check_'+lang()]],[tr('参考任务','References'),refs(t)]];
 const freq=()=>tr('示例时间表（五字段 cron，UTC+08:00，未启用）','Example schedule (five-field cron, UTC+08:00, inactive)');
+const manual=()=>tr('仅人工交接','Manual handoff only');
 const safe=s=>String(s).replace(/[\u0000-\u001f\u007f]/g,' ').replace(/[\\`*_{}\[\]()<>#!|~]/g,'\\$&');
 function download(t){
- const data=['# '+safe(t.id+' '+title(t)),badge(),rules(),...fields(t).map(([k,v])=>'## '+k+'\n\n'+safe(v)),freq()+'\n\n    '+String(t.cron).replace(/[\r\n]/g,' ')].join('\n\n')+'\n';
+ const data=['# '+safe(t.id+' '+title(t)),badge(),rules(),...fields(t).map(([k,v])=>'## '+k+'\n\n'+safe(v)),t.cron===null?manual():freq()+'\n\n    '+String(t.cron).replace(/[\r\n]/g,' ')].join('\n\n')+'\n';
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type:'text/markdown;charset=utf-8'}));
  a.href=url;a.download='task-'+String(t.id).replace(/[^0-9]/g,'')+'-'+lang()+'.md';document.body.append(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),30000);clearTimeout(timer);$('notice').textContent=tr('已请求下载 ','Download requested for ')+a.download;
@@ -93,7 +95,7 @@ function draw(){
   a.dataset.id=t.id;meta.append(node('span','#'+t.id,'num'),node('span',g[Number(en)]));
   for(const [i,[k,v]] of fields(t).entries())dl.append(node('dt',k),node('dd',v,i===2?'refs':''));
   btn.type='button';btn.className='export';btn.setAttribute('aria-label',btn.textContent+' · '+t.id+' '+title(t));btn.onclick=()=>download(t);
-  const c=node('code',t.cron);c.setAttribute('aria-label',freq()+' '+t.cron);end.append(c,btn);
+  const c=node('code',t.cron??manual());if(t.cron!==null)c.setAttribute('aria-label',freq()+' '+t.cron);end.append(c,btn);
   a.append(meta,node('h2',title(t)),dl,end);box.append(a);
  }
  $('count').textContent=box.childElementCount+' / '+tasks.length+tr(' 项任务',' tasks');$('empty').hidden=!!box.childElementCount;

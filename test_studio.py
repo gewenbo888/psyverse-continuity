@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import studio
 
@@ -11,7 +12,7 @@ import studio
 class Recovery(unittest.TestCase):
     def setUp(self):
         self.rows = studio.validate(studio.read_json("tasks.json"))
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = tempfile.TemporaryDirectory(dir=studio.ROOT)
         self.addCleanup(self.tmp.cleanup)
         self.path = Path(self.tmp.name) / "offline 工作室"
 
@@ -30,9 +31,18 @@ class Recovery(unittest.TestCase):
             studio.validate(self.rows)
 
     def test_broken_schedule(self):
-        for rule in ["61 23 * * *", "1 24 * * *", "0 9 * * 7", "0;echo 8 * * *"]:
+        for rule in ["61 23 * * *", "1 24 * * *", "0 9 * * 7", "0;echo 8 * * *",
+                     "0\n13 * * *", "0 13 * * *\r\n"]:
             with self.assertRaises(ValueError):
                 studio.schedule(rule)
+
+    def test_card_text_is_single_line(self):
+        for field in studio.TEXT:
+            for separator in ("\n", "\r", "\u2028", "\u2029"):
+                with self.subTest(field=field, separator=separator):
+                    row = dict(self.rows[-1], **{field: "Demo" + separator + "## Extra"})
+                    with self.assertRaises(ValueError):
+                        studio.validate(self.rows[:-1] + [row])
 
     def test_preview(self):
         for minute, ids in [("2026-12-15T09:20", ["22"]), ("2026-12-18T09:20", ["22"]),
@@ -48,16 +58,76 @@ class Recovery(unittest.TestCase):
                          [None, None, 0, None, 0.25])
         self.assertFalse(result["release_allowed"])
 
+    def test_invalid_observations_stay_unknown(self):
+        sample = studio.read_json("example.json")
+        valid = dict(name="trial", receipt="demo", hours=24, actions=0, views=1)
+        for field, invalid in [("receipt", ["", " \t", True, None]),
+                               ("hours", [True, 24.0, None]),
+                               ("actions", [False, True, 0.5, None]),
+                               ("views", [True, 1.5, None])]:
+            cases = [dict(valid, **{field: value}) for value in invalid]
+            cases.append({k: v for k, v in valid.items() if k != field})
+            with self.subTest(field=field):
+                result = studio.demo(dict(sample, observations=cases + [valid]))
+                self.assertEqual([r["rate"] for r in result["observations"]],
+                                 [None] * len(cases) + [0])
+
     def test_clean_export(self):
         files = studio.materials(self.rows)
         studio.export(self.path, files)
-        self.assertEqual(len(list(self.path.glob("*.md"))), 26)
+        self.assertEqual(len(list(self.path.glob("*.md"))), 30)
         plan = json.loads((self.path / "plan.json").read_bytes())
         self.assertFalse(plan["publish"])
-        self.assertEqual([t["enabled"] for t in plan["tasks"]], [False] * 26)
+        self.assertEqual([t["enabled"] for t in plan["tasks"]], [False] * 30)
         self.assertEqual(files["index.html"], (studio.ROOT / "index.html").read_bytes())
         with self.assertRaises(FileExistsError):
             studio.export(self.path, files)
+
+    def test_manual_handoff(self):
+        for row in self.rows[26:]:
+            self.assertIsNone(row["cron"])
+            self.assertFalse(studio.due(row, datetime(2030, 1, 1)))
+            for field in studio.TEXT:
+                self.assertIn(row[field], studio.card(row))
+        self.rows[-1]["cron"] = "* * * * *"
+        with self.assertRaises(ValueError):
+            studio.validate(self.rows)
+
+    def test_legacy_reference(self):
+        expected = studio.legacy_hashes()
+        files = studio.materials(self.rows)
+        for name in expected.keys() - {"manifest.json", "plan.json", "index.html"}:
+            self.assertEqual(studio.digest(files[name]), expected[name])
+        plan = json.loads(files["plan.json"])
+        plan.update(schema="psyverse-continuity/1", tasks=plan["tasks"][:26])
+        self.assertEqual(studio.digest(studio.encoded(plan)), expected["plan.json"])
+        self.assertEqual(studio.digest((studio.ROOT / "legacy-26.json").read_bytes()),
+                         expected["manifest.json"])
+
+    def test_legacy_reference_digest_is_pinned(self):
+        changed = studio.read_json("legacy-26.json")
+        changed["index.html"] = studio.digest(b"changed")
+        with patch.object(Path, "read_bytes", return_value=studio.encoded(changed)):
+            with self.assertRaisesRegex(ValueError, "v0.1.0"):
+                studio.legacy_hashes()
+
+    def test_no_downgrade_or_rewritten_manifest(self):
+        files = studio.materials(self.rows)
+        studio.export(self.path, files)
+        self.assertEqual(studio.verify_kit(self.path, files), 30)
+        for n in range(27, 31):
+            (self.path / f"{n}.md").unlink()
+        with self.assertRaises(ValueError):
+            studio.verify_kit(self.path, files)
+        for n in range(27, 31):
+            name = f"{n}.md"
+            (self.path / name).write_bytes(files[name])
+        manifest = json.loads(files["manifest.json"])
+        (self.path / "30.md").write_bytes(b"changed")
+        manifest["30.md"] = studio.digest(b"changed")
+        (self.path / "manifest.json").write_bytes(studio.encoded(manifest))
+        with self.assertRaises(ValueError):
+            studio.verify_kit(self.path, files)
 
     def test_damage_and_unlisted_files(self):
         files = studio.materials(self.rows)

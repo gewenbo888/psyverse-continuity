@@ -1,6 +1,6 @@
 # A studio that outlives its first host · 跨平台工作室架构
 
-**v0.1.0 • Design and recovery plan / 架构与恢复计划**
+**Design and recovery plan / 架构与恢复计划**
 
 One small community should be able to teach another how to run a studio using a laptop, a folder and a shared language. We measure progress by successful independent recoveries, verifiable reuse and the people who can maintain a copy.
 
@@ -10,9 +10,10 @@ One small community should be able to teach another how to run a studio using a 
 
 | Component | Boundary |
 |---|---|
-| tasks.json | 26 bilingual specifications with inputs and acceptance checks. 双语规范，输入引用只向前，隔离任务不会流入公共任务。 |
+| tasks.json | 30 bilingual specifications with inputs and acceptance checks. 双语规范，输入引用只向前，隔离任务不会流入公共任务。 |
 | index.html | Self-contained search and Markdown downloads. 单文件查询与导出，不加载第三方脚本。 |
 | studio.py | Local validation, schedule preview, export and exact-match verification. 本地校验、预览、导出，计划均为停用状态。 |
+| legacy-26.json | Frozen v0.1.0 export manifest from fb22931. 旧版完整包的可信比对清单，随源码保存。 |
 | example.json | Fictional deduplication and measurement drill. 模拟内容去重和效果计算，不含真实发布记录。 |
 
 The rest of this document describes **proposed practice and future work**. No federation, remote replication, key management, account recovery or autonomous publisher is installed. A fresh clone recovers public instructions only.
@@ -82,7 +83,7 @@ These are **targets for drills** once independent copies exist. Measure data los
 
 | Lost dependency | First action | Acceptance target |
 |---|---|---|
-| AI account / 模型账号 | Open the offline catalog. Hand a card to a human or another approved runner. / 用离线目录交接一个任务 | 15 min · 26 cards readable, one manual handoff, no running jobs |
+| AI account / 模型账号 | Open the offline catalog. Hand a card to a human or another approved runner. / 用离线目录交接一个任务 | 15 min · 30 cards readable, one manual handoff, no running jobs |
 | Git host / 代码托管 | Clone from trusted bundle and compare the commit / 独立离线包恢复并校对提交 | 1 h · clean verification, no original host contact |
 | Laptop / 工作机 | Restore a separate encrypted snapshot into quarantine / 在隔离目录恢复加密副本 | 24 h · all inventoried bytes checked, newest unbacked changes listed |
 | Website or DNS / 站点或域名 | Provide approved static editions via independent address / 启用已核准的独立静态入口 | 4 h · important pages reachable, writes and payments disabled |
@@ -101,7 +102,7 @@ These are **targets for drills** once independent copies exist. Measure data los
 
 | Horizon | Experiment | Exit test |
 |---|---|---|
-| First 7 days / 首周 | One offline kit, one external medium, one human handoff / 离线包、外置介质和人工接力 | A second machine recreates all 26 cards with no remote account |
+| First 7 days / 首周 | One offline kit, one external medium, one human handoff / 离线包、外置介质和人工接力 | A second machine recreates all 30 cards with no remote account |
 | 30 days / 首月 | Private restore inventory and a second independently administered mirror / 私有清单与第二托管点 | Recover one project including untracked assets. Measure loss and time |
 | 90 days / 季度 | Three pilot communities and two interchangeable runners / 三个自愿试点、两类执行端 | Exchange one permitted edition, resolve a fork and test withdrawal without double posting |
 | 1 year / 一年 | Maintainer rotation, accessible translations and public restore reports / 轮值、无障碍翻译、恢复报告 | Two maintainers independently pass a host-loss drill. Publish gaps and remediation dates |
