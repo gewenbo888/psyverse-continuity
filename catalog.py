@@ -35,11 +35,18 @@ dd{color:#2d4c44}dd.refs{font-size:.9rem;font-variant-numeric:tabular-nums}
 .end{border-top:1px solid var(--edge);padding-top:15px;margin-top:19px}
 code{font-size:.89rem;white-space:pre-wrap}.end button{background:var(--pine);color:#fff;border-color:var(--pine);font-size:.9rem}
 .end button:hover{background:#123b33}
+#bundle{color:var(--pine);border-color:currentColor;font-weight:600}
+#bundle:disabled{opacity:.5;cursor:default}
+#pending[hidden]{display:none}
+#pending:not([hidden]){position:sticky;bottom:0;background:var(--paper);padding:12px 0;border-top:2px solid var(--pine)}
+#pending span{flex:1 1 240px}
+#save{background:var(--pine);color:white}
+#notice{pointer-events:none}
 #empty{padding:22px 0}#notice{position:fixed;bottom:12px;left:5%;background:var(--ink);color:white;border-radius:6px;max-width:90%}
 #notice:not(:empty){padding:10px 16px}
 @media(max-width:700px){.filters{grid-template-columns:minmax(0,1fr) auto}.search{grid-column:1/-1}article{padding:18px}main{padding-top:16px}}
 @media(max-width:400px){.filters{grid-template-columns:100%}header{gap:6px}.brand{letter-spacing:.06em}}
-@media print{.filters,button,#notice{display:none}article{break-inside:avoid}#cards{display:block}}
+@media print{.filters,button,#notice,#pending:not([hidden]){display:none}article{break-inside:avoid}#cards{display:block}}
 """
 
 _BODY = """
@@ -49,8 +56,10 @@ _BODY = """
 <div class="search"><label id="qlabel" for="q"></label><input type="search" id="q" autocomplete="off" spellcheck="false"></div>
 <div><label id="clabel" for="category"></label><select id="category"></select></div>
 <button type="button" id="clear"></button></div>
-<div class="bar"><output id="count" aria-live="polite"></output><span id="hint"></span></div>
-<section id="cards" aria-labelledby="heading"></section><p id="empty" hidden></p><div role="status" id="notice"></div>
+<div class="bar"><output id="count" aria-live="polite"></output><span id="hint"></span><button type="button" id="bundle"></button></div>
+<section id="cards" aria-labelledby="heading"></section><p id="empty" hidden></p><div id="pending" class="bar" hidden><span id="queued" role="status"></span>
+<button type="button" id="save"></button><button type="button" id="discard"></button></div>
+<div role="status" id="notice"></div>
 <noscript>请开启本地脚本以浏览任务卡。 Enable JavaScript to browse the offline cards.</noscript></main>
 """
 
@@ -76,21 +85,88 @@ const fields=t=>[[tr('任务目标','Goal'),t['goal_'+lang()]],[tr('验收条件
 const freq=()=>tr('示例时间表（五字段 cron，UTC+08:00，未启用）','Example schedule (five-field cron, UTC+08:00, inactive)');
 const manual=()=>tr('仅人工交接','Manual handoff only');
 const safe=s=>String(s).replace(/[\u0000-\u001f\u007f]/g,' ').replace(/[\\`*_{}\[\]()<>#!|~]/g,'\\$&');
-function download(t){
+function brief(t){
  const data=['# '+safe(t.id+' '+title(t)),badge(),rules(),...fields(t).map(([k,v])=>'## '+k+'\n\n'+safe(v)),t.cron===null?manual():freq()+'\n\n    '+String(t.cron).replace(/[\r\n]/g,' ')].join('\n\n')+'\n';
- const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type:'text/markdown;charset=utf-8'}));
- a.href=url;a.download='task-'+String(t.id).replace(/[^0-9]/g,'')+'-'+lang()+'.md';document.body.append(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),30000);clearTimeout(timer);$('notice').textContent=tr('已请求下载 ','Download requested for ')+a.download;
+ return ['task-'+String(t.id).replace(/[^0-9]/g,'')+'-'+lang()+'.md',data];
+}
+// ZIP32, stored entries. At most 30 public briefs per language, no library or network.
+function archive(entries){
+ const utf8=new TextEncoder(),parts=[],directory=[];
+ let offset=0,size=0;
+ for(const [name,contents] of entries){
+  const file=utf8.encode(name),body=utf8.encode(contents);
+  let crc=0xffffffff;
+  for(const byte of body){
+   crc^=byte;
+   for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);
+  }
+  const header=new DataView(new ArrayBuffer(30));
+  header.setUint32(0,0x04034b50,true);
+  header.setUint16(4,20,true);
+  header.setUint16(6,0x0800,true);
+  header.setUint16(12,33,true); // 1980-01-01
+  header.setUint32(14,~crc,true);
+  header.setUint32(18,body.length,true);
+  header.setUint32(22,body.length,true);
+  header.setUint16(26,file.length,true);
+  const record=new DataView(new ArrayBuffer(46));
+  record.setUint32(0,0x02014b50,true);
+  record.setUint16(4,20,true);
+  new Uint8Array(record.buffer,6,26).set(new Uint8Array(header.buffer,4));
+  record.setUint32(42,offset,true);
+  parts.push(header,file,body);directory.push(record,file);
+  offset+=30+file.length+body.length;size+=46+file.length;
+ }
+ const end=new DataView(new ArrayBuffer(22));
+ end.setUint32(0,0x06054b50,true);
+ end.setUint16(8,entries.length,true);end.setUint16(10,entries.length,true);
+ end.setUint32(12,size,true);end.setUint32(16,offset,true);
+ return new Blob([...parts,...directory,end],{type:'application/zip'});
+}
+function save(name,blob){
+ const a=document.createElement('a'),url=URL.createObjectURL(blob);
+ a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);clearTimeout(timer);$('notice').textContent=tr('已请求下载 ','Download requested for ')+name;
  timer=setTimeout(()=>{$('notice').textContent=''},3000);
 }
+const pending=new Map();
+let recent=[],visible=[];
+function showPending(){
+ const n=pending.size;
+ $('pending').hidden=!n;
+ $('queued').textContent=tr('连续导出已改为打包。待保存 '+n+' 份，重复项已合并。','Rapid exports grouped. '+n+' unique files ready to save.');
+ $('save').textContent=tr('保存待下载 ZIP','Save queued ZIP');
+ $('discard').textContent=tr('清空待下载','Clear queue');
+ if(n)$('notice').textContent='';
+}
+function download(t){
+ const now=performance.now(),[name,data]=brief(t);
+ recent=recent.filter(ts=>now-ts<1000);
+ // Keep the rest visible for an explicit save instead of starting a burst of downloads.
+ if(pending.size||recent.length>=4){
+  pending.set(name,data);showPending();return;
+ }
+ recent.push(now);
+ save(name,new Blob([data],{type:'text/markdown;charset=utf-8'}));
+}
+$('save').onclick=()=>{
+ if(!pending.size)return;
+ save('psyverse-selected-'+pending.size+'.zip',archive([...pending]));
+ pending.clear();showPending();
+};
+$('discard').onclick=()=>{pending.clear();showPending()};
+$('bundle').onclick=()=>{
+ if(visible.length)save('psyverse-tasks-'+lang()+'-'+visible.length+'.zip',archive(visible.map(brief)));
+};
 function node(tag,txt='',cls=''){const e=document.createElement(tag);e.textContent=txt;e.className=cls;return e}
 function draw(){
  const q=$('q').value.trim().toLowerCase().split(/\s+/),cat=$('category').value,box=$('cards');
- box.replaceChildren();
+ box.replaceChildren();visible=[];
  for(const t of tasks){
   const gi=group(t),g=groups[gi]||['其他','Other'];
   const hay=[t.id,t.zh,t.en,t.goal_zh,t.goal_en,t.check_zh,t.check_en,g[0],g[1]].join(' ').toLowerCase();
   if((cat!=='all'&&String(gi)!==cat)||!q.every(k=>hay.includes(k)))continue;
+  visible.push(t);
   const a=node('article'),meta=node('div','','meta'),dl=node('dl'),end=node('div','','end'),btn=node('button',tr('导出 Markdown','Save Markdown'));
   a.dataset.id=t.id;meta.append(node('span','#'+t.id,'num'),node('span',g[Number(en)]));
   for(const [i,[k,v]] of fields(t).entries())dl.append(node('dt',k),node('dd',v,i===2?'refs':''));
@@ -98,6 +174,8 @@ function draw(){
   const c=node('code',t.cron??manual());if(t.cron!==null)c.setAttribute('aria-label',freq()+' '+t.cron);end.append(c,btn);
   a.append(meta,node('h2',title(t)),dl,end);box.append(a);
  }
+ $('bundle').disabled=!visible.length;
+ $('bundle').textContent=tr('打包当前 '+visible.length+' 张卡 · ZIP','Save '+visible.length+' shown · ZIP');
  $('count').textContent=box.childElementCount+' / '+tasks.length+tr(' 项任务',' tasks');$('empty').hidden=!!box.childElementCount;
 }
 function localize(){
@@ -108,7 +186,7 @@ function localize(){
  $('clabel').textContent=tr('分类','Category');$('clear').textContent=tr('清空','Reset');
  $('hint').textContent=freq();$('empty').textContent=tr('没有匹配项，请清空筛选。','No matches. Reset the filters to see all tasks.');
  const s=$('category'),prior=s.value||'all';s.replaceChildren(new Option(tr('全部分类','All categories'),'all'));
- groups.forEach((g,i)=>s.add(new Option(g[Number(en)],String(i))));s.value=prior;draw();
+ groups.forEach((g,i)=>s.add(new Option(g[Number(en)],String(i))));s.value=prior;draw();showPending();
 }
 $('q').oninput=draw;$('category').onchange=draw;$('lang').onclick=()=>{en=!en;localize()};
 $('clear').onclick=()=>{$('q').value='';$('category').value='all';draw();$('q').focus()};

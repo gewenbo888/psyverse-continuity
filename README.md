@@ -4,7 +4,7 @@
 
 [中文指南](README.zh-CN.md) · [Architecture and roadmap](ARCHITECTURE.md) · [Community governance](GOVERNANCE.md) · [MIT](LICENSE)
 
-[Download the latest stable release](https://github.com/gewenbo888/psyverse-continuity/releases/latest) · v0.2.0 includes 30 bilingual cards.
+[Download the latest stable release](https://github.com/gewenbo888/psyverse-continuity/releases/latest) · v0.2.1 includes 30 bilingual cards.
 
 A filmmaker, community librarian or small team can keep this kit on a USB drive. Open **index.html** from a local copy. Search 30 bilingual task cards, switch languages and save a Markdown brief. No sign-in, server, package install or model needed. The page uses local JavaScript and has no network dependencies. A repository preview may show the source instead, so download and unpack the project first.
 
@@ -27,9 +27,11 @@ python3 -B -m unittest -v
 - **export** requires a new directory. It writes 30 Markdown briefs, an inactive JSON plan, an offline page, sample results, a license and a file manifest. **verify** compares every file to a trusted reference, rejecting missing, extra, changed or linked entries. Keep personal work outside this exact-match directory.
 - **Tests** simulate mistakes such as a reference cycle, an out-of-range time and a changed card. They do not test any real account, rights or distribution service.
 
+**Saving several cards offline** — Use **Save shown** to download all matching cards in the current language as one ZIP. Each Markdown file keeps its number and language. For rapid individual saves, the first four requests in a second start normally. Further requests enter a visible queue. Choose **Save queued ZIP** before closing or reloading. The queue keeps different languages and merges repeated filenames. A ZIP of briefs is a reading aid. Use the Python export for a complete recovery kit.
+
 ## Changing devices, accounts or models
 
-The new verifier accepts complete v0.1.0 exports. Older verifiers only accept the 26-card format. Keep the old folder and export to a new directory for 30 cards. Importers should check the schema version and keep tasks with a null `cron` manual.
+The v0.2.1 verifier accepts complete v0.1.0 and v0.2.0 exports as well as current kits. Use the matching or newer verifier. The v0.2.0 verifier will reject a new kit because the offline page has changed. Keep the old folder and export to a new directory for 30 cards. Importers should check the schema version and keep tasks with a null `cron` manual.
 
 1. Keep trusted source separate from the exported folder. On the new machine run the above `check` and `verify` from that source before opening the exported page. Expect 30 cards or 26 for an original v0.1.0 kit, checked against the bundled `legacy-26.json`. Export to a new folder for the extra cards.
 2. Use 27 System audit to identify gaps and 28 Authorized feedback to exclude unapproved notes. In 29 Recovery drill, ask the recipient to restate inputs, checks and next step. Try 30 Customer acquisition review with mock data. Expect 5% for A and unknown for B.

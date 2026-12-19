@@ -111,6 +111,33 @@ class Recovery(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "v0.1.0"):
                 studio.legacy_hashes()
 
+    def test_v020_reference(self):
+        # Only the offline page changed in v0.2.1.
+        manifest = json.loads(studio.materials(self.rows)["manifest.json"])
+        manifest["index.html"] = "1e7c4d340d5cc5eb1194a9966c31cdbb610fc532cb212c2bbe55cd7b8b81cc6e"
+        raw = studio.encoded(manifest)
+        self.assertEqual(len(raw), studio.V020_MANIFEST_BYTES)
+        self.assertEqual(studio.digest(raw), studio.V020_MANIFEST_SHA256)
+
+    def test_previous_30_card_kit_must_match_in_full(self):
+        files = studio.materials(self.rows)
+        previous = {**files, "index.html": b"previous offline page"}
+        manifest = json.loads(files["manifest.json"])
+        manifest["index.html"] = studio.digest(previous["index.html"])
+        previous["manifest.json"] = studio.encoded(manifest)
+        studio.export(self.path, previous)
+        with patch.object(studio, "V020_MANIFEST_SHA256", studio.digest(previous["manifest.json"])):
+            self.assertEqual(studio.verify_kit(self.path, files), 30)
+            for name in ("index.html", "manifest.json", "30.md", "plan.json"):
+                with self.subTest(name=name):
+                    path = self.path / name
+                    path.write_bytes(files[name] if files[name] != previous[name] else b"changed")
+                    with self.assertRaises(ValueError):
+                        studio.verify_kit(self.path, files)
+                    path.write_bytes(previous[name])
+        with self.assertRaises(ValueError):
+            studio.verify_kit(self.path, files)
+
     def test_no_downgrade_or_rewritten_manifest(self):
         files = studio.materials(self.rows)
         studio.export(self.path, files)

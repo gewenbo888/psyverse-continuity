@@ -13,6 +13,8 @@ TEXT = ("zh", "en", "goal_zh", "goal_en", "check_zh", "check_en")
 SCHEMA = "psyverse-continuity/2"
 ISOLATED = {"04", "14"}
 LEGACY_MANIFEST_SHA256 = "0d0e11e7643eee418af8225b636f1e71a9e946540806f012fc1cfec5d2636f28"
+V020_MANIFEST_BYTES = 2704
+V020_MANIFEST_SHA256 = "9dcd814c6c84cc94d8c9c07aed22ec836f90e9cfa53925b461f0ced0ecfe8c46"
 
 
 def read_json(name):
@@ -176,9 +178,21 @@ def legacy_hashes():
 
 def verify_kit(folder, files):
     legacy = legacy_hashes()
-    if not folder.is_symlink() and {p.name for p in folder.iterdir()} == set(legacy):
+    if folder.is_symlink():
+        raise ValueError("Unexpected directory link")
+    names = {p.name for p in folder.iterdir()}
+    if names == set(legacy):
         verify_hashes(folder, legacy)
         return 26
+    # Both 30-card versions have the same inventory. Only parse a kit's
+    # manifest after its exact bytes match the pinned v0.2.0 release.
+    manifest = folder / "manifest.json"
+    if names == set(files) and not manifest.is_symlink() and manifest.is_file():
+        with manifest.open("rb") as source:
+            raw = source.read(V020_MANIFEST_BYTES + 1)
+        if digest(raw) == V020_MANIFEST_SHA256:
+            verify_hashes(folder, {**json.loads(raw), "manifest.json": V020_MANIFEST_SHA256})
+            return 30
     verify(folder, files)
     return 30
 
