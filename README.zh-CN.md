@@ -1,10 +1,16 @@
 # Psyverse Continuity · 工作室恢复工具
 
-**即使原来的 AI 账号、聊天记录和代码托管站都不可用，一份离线副本也能让下一位创作者读懂工作方法、重建任务清单、核对恢复结果。**
+**Psyverse Continuity 是一套离线保存和恢复创作流程的开源工具。** 30 张中英双语任务卡写明每项工作的目标、所需材料和验收方法。更换 AI 工具、账号或设备时，创作团队用一个 U 盘就能把工作方法交给下一位接手人。
 
 [English](README.md) · [架构与长期规划](ARCHITECTURE.md) · [社区治理](GOVERNANCE.md) · [MIT 许可证](LICENSE)
 
-[下载最新稳定版](https://github.com/gewenbo888/psyverse-continuity/releases/latest) · v0.2.1 提供 30 张中英双语卡。解压后可直接打开 `index.html`。
+[下载 v0.2.1 离线包](https://github.com/gewenbo888/psyverse-continuity/releases/download/v0.2.1/psyverse-continuity-v0.2.1-offline.zip) · [SHA-256 校验值](https://github.com/gewenbo888/psyverse-continuity/releases/download/v0.2.1/SHA256SUMS.txt) · [最新稳定版](https://github.com/gewenbo888/psyverse-continuity/releases/latest)
+
+## 可以恢复哪些内容？
+
+恢复包包含公开的任务说明和暂停的任务计划。所有任务保持暂停，不会自动发布。个人稿件、聊天记录和媒体文件需要单独备份。
+
+**先试一张卡。** 解压离线包，在本机打开 `index.html`，搜索“连续性审校”。[第 23 号卡](https://github.com/gewenbo888/psyverse-continuity/blob/04b2787efde8e696d8f62c21908bf12f062a234d/tasks.json#L275-L290)列出了剪辑师要检查的分镜时间码、字幕和声音提示。可以切换语言，保存一份 Markdown 任务单。
 
 **一次下载多张卡**。筛选后选择“打包当前 … 张卡 · ZIP”，即可将当前语言的全部匹配结果保存为单个压缩包。连续单独导出时，一秒内前四次正常请求下载，后续卡片进入待保存列表。切换语言时保留选择，同名文件只保留一份。请在刷新或关闭前点击“保存待下载 ZIP”。卡片压缩包仅用于阅读，完整恢复包仍由 Python 工具导出。
 
@@ -23,6 +29,8 @@ python3 -B studio.py export ../studio-drill
 python3 -B studio.py verify ../studio-drill
 python3 -B -m unittest -v
 ```
+
+v0.2.1 演练会生成 35 个文件。校验通过时显示 `OK | verify | 30 paused cards and supporting files`。
 
 | 指令 | 预期结果 |
 |---|---|
@@ -62,6 +70,10 @@ git rev-parse HEAD
 ```
 
 先比对两个提交号，再从新目录运行上面的恢复演练。命令中的导出目录请用新名字。文件摘要用于比对可信基准，不能单独证明来源。Git 包只含指定分支可达的已提交历史。未提交的修改、外置媒体、托管平台上的议题、私人资料和管理权限都要另做恢复安排。
+
+## 如何引用 v0.2.1
+
+Psyverse Continuity contributors. (2026 年 12 月 19 日). *Psyverse Continuity* ([v0.2.1](https://github.com/gewenbo888/psyverse-continuity/releases/tag/v0.2.1)). MIT. [CITATION.cff](CITATION.cff) 提供可供程序读取的引用信息和该版本的提交号。
 
 ## 修改和贡献
 

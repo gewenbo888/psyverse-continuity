@@ -1,14 +1,18 @@
 # Psyverse Continuity
 
-**Rebuild a creative studio's working instructions from a folder, even if its AI account, chat history and hosting provider disappear.**
+**Psyverse Continuity is an offline toolkit for preserving creative workflows when you change AI tools, accounts or devices.** Its 30 English and Chinese task cards describe what to do, which inputs to gather and how to check the result. A filmmaker, librarian or small team can hand off the instructions on a USB drive.
 
 [中文指南](README.zh-CN.md) · [Architecture and roadmap](ARCHITECTURE.md) · [Community governance](GOVERNANCE.md) · [MIT](LICENSE)
 
-[Download the latest stable release](https://github.com/gewenbo888/psyverse-continuity/releases/latest) · v0.2.1 includes 30 bilingual cards.
+[Download the v0.2.1 offline ZIP](https://github.com/gewenbo888/psyverse-continuity/releases/download/v0.2.1/psyverse-continuity-v0.2.1-offline.zip) · [SHA-256 checksum](https://github.com/gewenbo888/psyverse-continuity/releases/download/v0.2.1/SHA256SUMS.txt) · [Latest release](https://github.com/gewenbo888/psyverse-continuity/releases/latest)
 
-A filmmaker, community librarian or small team can keep this kit on a USB drive. Open **index.html** from a local copy. Search 30 bilingual task cards, switch languages and save a Markdown brief. No sign-in, server, package install or model needed. The page uses local JavaScript and has no network dependencies. A repository preview may show the source instead, so download and unpack the project first.
+## What can I recover?
 
-### Try the recovery drill
+The kit restores the public task instructions and a paused plan. Keep separate backups of your drafts, chat history and media. All tasks stay paused and nothing is published.
+
+**Try one card in a browser.** Unpack the release, open `index.html` locally and search for “continuity review”. [Card 23](https://github.com/gewenbo888/psyverse-continuity/blob/04b2787efde8e696d8f62c21908bf12f062a234d/tasks.json#L275-L290) asks an editor to check shot timing, captions and audio cues. Switch languages and save a Markdown brief. The page runs offline without a server, account or AI model.
+
+## Try the recovery drill
 
 Python 3.10+ with its standard library is enough. Run from a clean, trusted copy.
 
@@ -21,6 +25,8 @@ python3 -B studio.py export ../studio-drill
 python3 -B studio.py verify ../studio-drill
 python3 -B -m unittest -v
 ```
+
+The v0.2.1 drill produces 35 files. A successful verification prints `OK | verify | 30 paused cards and supporting files`.
 
 - **check** validates IDs, references, isolation boundaries, language fields, schedule syntax and the generated page. **due** only previews matching IDs at UTC+08:00. No timers are installed.
 - **demo** groups a renamed copy with its original and keeps an edited version separate. Missing evidence yields JSON `null`, a measured zero stays zero. Everything is fictional.
@@ -37,7 +43,7 @@ The v0.2.1 verifier accepts complete v0.1.0 and v0.2.0 exports as well as curren
 2. Use 27 System audit to identify gaps and 28 Authorized feedback to exclude unapproved notes. In 29 Recovery drill, ask the recipient to restate inputs, checks and next step. Try 30 Customer acquisition review with mock data. Expect 5% for A and unknown for B.
 3. Plan format `psyverse-continuity/2` uses `cron: null` for manual cards 27–30. They never appear in time previews. Save notes separately. On failure stop and copy again from a trusted source. Leave the manifest intact.
 
-### A first project in one afternoon
+## A first project in one afternoon
 
 | Stage | Cards | What you can hand to someone else |
 |---|---|---|
@@ -49,7 +55,7 @@ The v0.2.1 verifier accepts complete v0.1.0 and v0.2.0 exports as well as curren
 
 Start with one card. Give a person or a local model only that brief and the approved inputs. Keep outputs in a separate private directory. Record the version, evidence and unresolved questions. Review before reuse. A card is a specification. It does not generate the work, restore a proprietary conversation or grant permission to post.
 
-### If the host disappears
+## If the host disappears
 
 From an inspected **public-only** clone with a local main branch, create a portable Git bundle. Keep it on an independent offline medium. Keep the trusted commit identifier separately.
 
@@ -64,7 +70,11 @@ git rev-parse HEAD
 
 Compare the two commit IDs **before** executing code, then repeat the drill in a fresh directory. Bundles preserve reachable committed objects for the selected branch. Uncommitted work, separate media, hosted issues, private history and account access need their own recovery plans. A digest checks for change against a trusted reference. A digest from the same untrusted source does not establish authorship.
 
-### Adapt and contribute
+## How to cite version 0.2.1
+
+Psyverse Continuity contributors. (2026, December 19). *Psyverse Continuity* ([v0.2.1](https://github.com/gewenbo888/psyverse-continuity/releases/tag/v0.2.1)). MIT. See [CITATION.cff](CITATION.cff) for the release commit and machine-readable metadata.
+
+## Adapt and contribute
 
 Compatibility checks pin the text and schedules of cards 01–26. Customize a separate working copy and keep the trusted `legacy-26.json` reference intact.
 

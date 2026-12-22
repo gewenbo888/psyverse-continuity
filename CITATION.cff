@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "Please cite the release you used. This record describes version 0.2.1."
+type: software
+title: "Psyverse Continuity"
+authors:
+  - name: "Psyverse Continuity contributors"
+version: "0.2.1"
+date-released: "2026-12-19"
+commit: "04b2787efde8e696d8f62c21908bf12f062a234d"
+repository-code: "https://github.com/gewenbo888/psyverse-continuity"
+url: "https://github.com/gewenbo888/psyverse-continuity/releases/tag/v0.2.1"
+license: MIT
+abstract: >-
+  Psyverse Continuity helps creative teams document and restore their working
+  instructions offline. Its bilingual catalog contains 30 English and Chinese
+  task cards. A browser saves Markdown briefs. A Python tool exports and
+  verifies a recovery folder with all tasks paused.
+keywords:
+  - creative workflows
+  - digital preservation
+  - offline recovery
+  - bilingual task cards
